@@ -4,6 +4,7 @@
 !.env.example
 .env.local
 *.env
+.streamlit/secrets.toml
 
 # Internal specification
 SPEC.md

@@ -98,11 +98,11 @@ def render_setup_banner(status: Optional[Dict[str, Any]], backend_error: Optiona
         issues.append(f"<strong>Backend unreachable:</strong> {_esc(backend_error)}")
     if status is not None:
         if not status.get("hindsight_configured"):
-            issues.append("<strong>Missing HINDSIGHT_API_KEY:</strong> Copy <code>.env.example</code> to <code>.env</code> and add your Hindsight Cloud key.")
+            issues.append("<strong>Missing HINDSIGHT_API_KEY:</strong> Add your Hindsight Cloud key to <code>.env</code> or Streamlit Secrets.")
         elif not status.get("hindsight_connected"):
             issues.append(f"<strong>Hindsight connection issue:</strong> {_esc(status.get('message', 'Check HINDSIGHT_API_URL and key.'))}")
         if not status.get("groq_configured"):
-            issues.append("<strong>Missing GROQ_API_KEY:</strong> Add your Groq API key to <code>.env</code> to run dual audits.")
+            issues.append("<strong>Missing GROQ_API_KEY:</strong> Add your Groq API key to <code>.env</code> or Streamlit Secrets to run dual audits.")
 
     if not issues:
         return ""

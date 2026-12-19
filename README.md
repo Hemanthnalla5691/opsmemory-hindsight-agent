@@ -103,6 +103,7 @@ opsmemory/
 ├── requirements.txt
 ├── start.ps1                  # Windows one-command launcher
 ├── start.sh                   # macOS/Linux one-command launcher
+├── streamlit_app.py           # Streamlit Community Cloud standalone entrypoint
 └── README.md
 ```
 
@@ -121,7 +122,12 @@ cp .env.example .env
 # Edit .env and set HINDSIGHT_API_KEY and GROQ_API_KEY
 ```
 
-### 3. Launch OpsMemory (One-Command)
+### 3. Launch Standalone (Streamlit Community Cloud / Single-Process)
+```bash
+streamlit run streamlit_app.py
+```
+
+### 4. Launch OpsMemory Dual-Process (One-Command)
 - **Windows (PowerShell):**
   ```powershell
   .\start.ps1

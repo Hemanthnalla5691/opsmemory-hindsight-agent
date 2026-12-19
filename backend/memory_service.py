@@ -53,6 +53,17 @@ class MemoryService:
                 pass
             self._client = None
 
+    async def aclose(self) -> None:
+        if self._client is not None:
+            try:
+                if hasattr(self._client, "aclose"):
+                    await self._client.aclose()
+                else:
+                    self._client.close()
+            except Exception:
+                pass
+            self._client = None
+
     def resolve_bank_id(self, bank_id: Optional[str] = None) -> str:
         if bank_id and bank_id.strip():
             return bank_id.strip()

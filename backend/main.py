@@ -20,13 +20,13 @@ from backend.models import (
     CustomInvoiceRequest,
     DualAnalyzeResponse,
     InvoiceData,
-    InvoiceLineItem,
     MemoryListResponse,
     ReflectRequest,
     ReflectResponse,
     RetainMemoryRequest,
     RetainMemoryResponse,
     SeedResponse,
+    build_custom_invoice as _build_custom_invoice,
 )
 from backend.seed_data import INVOICE_BY_ID, SAMPLE_INVOICES
 
@@ -59,71 +59,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-def _extract_line_amount(line: str) -> Optional[float]:
-    import re
-
-    match = re.search(r"\$\s*([\d,]+(?:\.\d{1,2})?)\s*$", line)
-    if not match:
-        return None
-    try:
-        return round(float(match.group(1).replace(",", "")), 2)
-    except ValueError:
-        return None
-
-
-def _build_custom_invoice(custom: CustomInvoiceRequest) -> InvoiceData:
-    variance = round(float(custom.invoice_amount) - float(custom.po_amount), 2)
-    lines: List[InvoiceLineItem] = []
-    raw_lines = [ln.strip() for ln in custom.line_items_text.splitlines() if ln.strip()]
-    if not raw_lines:
-        raw_lines = [custom.line_items_text.strip()]
-
-    for idx, line in enumerate(raw_lines):
-        is_last = idx == len(raw_lines) - 1
-        parsed_amt = _extract_line_amount(line)
-        if parsed_amt is not None:
-            line_total = parsed_amt
-        elif len(raw_lines) == 1:
-            line_total = float(custom.invoice_amount)
-        elif is_last and variance > 0:
-            line_total = variance
-        elif idx == 0:
-            line_total = float(custom.po_amount)
-        else:
-            line_total = 0.0
-
-        line_var = variance if (is_last and variance > 0) else 0.0
-        po_exp = float(custom.po_amount) if len(raw_lines) == 1 else (0.0 if (is_last and variance > 0) else line_total)
-        lines.append(
-            InvoiceLineItem(
-                description=line,
-                quantity=1,
-                unit_price=line_total,
-                total=line_total,
-                po_expected=po_exp,
-                variance=line_var,
-                is_anomalous=(is_last and variance > 0),
-            )
-        )
-
-    return InvoiceData(
-        id=f"custom-{uuid.uuid4().hex[:6]}",
-        vendor_name=custom.vendor_name.strip(),
-        invoice_number=custom.invoice_number.strip() or "INV-CUSTOM-001",
-        po_number=custom.po_number.strip() or "PO-CUSTOM-001",
-        billing_date="2026-03-15",
-        due_date="2026-04-14",
-        payment_terms=(custom.payment_terms or "Net-30").strip() or "Net-30",
-        po_amount=round(float(custom.po_amount), 2),
-        invoice_amount=round(float(custom.invoice_amount), 2),
-        variance_amount=variance,
-        act_label="Custom Live Invoice",
-        summary_tag=f"Variance ${variance:+,.2f}" if variance != 0 else "PO Matched ($0)",
-        line_items=lines,
-        notes=custom.notes or "Custom invoice submitted live in Dispute Review.",
-    )
 
 
 @app.get("/api/health")

@@ -162,6 +162,14 @@ class AgentService:
             self._client = AsyncGroq(api_key=self.api_key, timeout=45.0)
         return self._client
 
+    async def aclose(self) -> None:
+        if self._client is not None:
+            try:
+                await self._client.close()
+            except Exception:
+                pass
+            self._client = None
+
     async def _call_groq_json(
         self,
         system_prompt: str,
